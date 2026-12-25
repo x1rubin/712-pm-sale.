@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>712 PROMO STORE</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root { --bg:#080c0a; --card:#101914; --neon:#22ff88; --text:#e8fff2; --muted:#8aa896; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin:0; padding:16px; background:var(--bg); color:var(--text); }
+    .top { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:.5px; color:var(--neon); font-size:18px; }
+    .langs button { background:var(--card); color:var(--text); border:1px solid #1f3328; padding:6px 10px; border-radius:8px; cursor:pointer; }
+    .langs button.active { border-color:var(--neon); color:var(--neon); }
+    .card { background:var(--card); border:1px solid #1d3025; border-radius:14px; padding:14px; margin-bottom:12px; }
+    .row { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .price { color:var(--neon); font-weight:700; }
+    button.buy { width:100%; margin-top:10px; padding:12px; border:0; border-radius:10px; background:var(--neon); color:#041109; font-weight:800; cursor:pointer; }
+    .box { background:var(--card); border:1px solid #1d3025; border-radius:14px; padding:14px; margin-top:16px; }
+    input { width:100%; padding:10px; margin-top:8px; border-radius:10px; border:1px solid #264032; background:#09110d; color:var(--text); }
+    .status { margin-top:10px; font-size:14px; color:var(--muted); white-space:pre-line; }
+    .card-num { font-family: monospace; color:var(--neon); }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <div class="brand">712 PROMO STORE</div>
+    <div class="langs">
+      <button data-lang="uz" class="active">UZ</button>
+      <button data-lang="ru">RU</button>
+      <button data-lang="en">EN</button>
+    </div>
+  </div>
+
+  <div id="catalog"></div>
+
+  <div class="box">
+    <div id="payTitle" style="font-weight:700;"></div>
+    <div style="margin-top:6px; font-size:14px;">
+      <span id="cardLabel"></span>: <span class="card-num">9860166654587087</span>
+    </div>
+    <input id="tgInput" placeholder="@username yoki Telegram ID" />
+    <div class="status" id="status"></div>
+  </div>
+
+  <script>
+    const WORKER_URL = "https://<worker-url>"; // oxirida / bo'lmasin
+    const tg = window.Telegram?.WebApp;
+    tg?.ready();
+    tg?.expand();
+
+    const I18N = {
+      uz: {
+        payTitle: "To'lov va buyurtma",
+        cardLabel: "Karta",
+        buy: "Buyurtma berish",
+        needTg: "Telegram @username yoki ID kiriting.",
+        sent: (id) => `Buyurtma yuborildi: ${id}
+Tasdiqlangach promo kod Telegram’ga keladi.`,
+        err: (m) => `Xato: ${m}`,
+        packs: [
+          { id: "P1", name: "Starter Promo Pack", price: 25000 },
+          { id: "P2", name: "Pro Promo Pack", price: 55000 },
+          { id: "P3", name: "VIP Promo Pack", price: 110000 }
+        ]
+      },
+      ru: {
+        payTitle: "Оплата и заказ",
+        cardLabel: "Карта",
+        buy: "Оформить заказ",
+        needTg: "Введите Telegram @username или ID.",
+        sent: (id) => `Заказ отправлен: ${id}
+После подтверждения промокод придёт в Telegram.`,
+        err: (m) => `Ошибка: ${m}`,
+        packs: [
+          { id: "P1", name: "Starter Promo Pack", price: 25000 },
+          { id: "P2", name: "Pro Promo Pack", price: 55000 },
+          { id: "P3", name: "VIP Promo Pack", price: 110000 }
+        ]
+      },
+      en: {
+        payTitle: "Payment & Order",
+        cardLabel: "Card",
+        buy: "Order Now",
+        needTg: "Enter Telegram @username or ID.",
+        sent: (id) => `Order sent: ${id}
+Promo code will arrive in Telegram once approved.`,
+        err: (m) => `Error: ${m}`,
+        packs: [
+          { id: "P1", name: "Starter Promo Pack", price: 25000 },
+          { id: "P2", name: "Pro Promo Pack", price: 55000 },
+          { id: "P3", name: "VIP Promo Pack", price: 110000 }
+        ]
+      }
+    };
+
+    let lang = "uz";
+    const tgUser = tg?.initDataUnsafe?.user;
+    const tgInput = document.getElementById("tgInput");
+    const statusEl = document.getElementById("status");
+
+    if (tgUser?.username) tgInput.value = "@" + tgUser.username;
+    else if (tgUser?.id) tgInput.value = String(tgUser.id);
+
+    function render() {
+      const t = I18N[lang];
+      document.getElementById("payTitle").textContent = t.payTitle;
+      document.getElementById("cardLabel").textContent = t.cardLabel;
+      document.querySelectorAll(".langs button").forEach(b => b.classList.toggle("active", b.dataset.lang === lang));
+
+      const catalog = document.getElementById("catalog");
+      catalog.innerHTML = "";
+      t.packs.forEach(pack => {
+        const div = document.createElement("div");
+        div.className = "card";
+        div.innerHTML = `
+          <div class="row"><strong>${pack.name}</strong><span class="price">${pack.price.toLocaleString("en-US")}</span></div>
+          <button class="buy">${t.buy}</button>
+        `;
+        div.querySelector("button").onclick = () => makeOrder(pack);
+        catalog.appendChild(div);
+      });
+    }
+
+    async function makeOrder(pack) {
+      const t = I18N[lang];
+      const telegram = tgInput.value.trim();
+      if (!telegram) { statusEl.textContent = t.needTg; return; }
+
+      const orderId = "ORD-" + Date.now().toString(36).toUpperCase();
+      statusEl.textContent = "...";
+
+      try {
+        const res = await fetch(`${WORKER_URL}/order`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            orderId,
+            packName: pack.name,
+            price: pack.price,
+            telegram,
+            buyerChatId: tgUser?.id || null,
+            initData: tg?.initData || ""
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || "Worker error");
+        statusEl.textContent = t.sent(orderId);
+        tg?.showAlert?.(t.sent(orderId));
+      } catch (e) {
+        statusEl.textContent = t.err(e.message);
+      }
+    }
+
+    document.querySelectorAll(".langs button").forEach(btn => {
+      btn.onclick = () => { lang = btn.dataset.lang; render(); };
+    });
+
+    render();
+  </script>
+</body>
+</html>
