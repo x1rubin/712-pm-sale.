@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>712 PROMO STORE</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #070b0a;
+      --surface: #0e1714;
+      --surface-2: #14221d;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f3f7f5;
+      --muted: #8da199;
+      --accent: #18e07f;
+      --accent-dark: #062b19;
+      --danger: #ff5c6c;
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px 16px 36px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top, #10261e 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: var(--accent);
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .lang-switch {
+      display: flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .lang-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--surface-2);
+      color: var(--accent);
+      box-shadow: inset 0 0 0 1px rgba(24, 224, 127, 0.35);
+    }
+
+    .grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(20, 34, 29, 0.92), rgba(12, 20, 17, 0.96));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .card.selected {
+      border-color: rgba(24, 224, 127, 0.65);
+      box-shadow: 0 0 0 1px rgba(24, 224, 127, 0.25);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .pack-name {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .pack-price {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .btn {
+      width: 100%;
+      border: 0;
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-dark);
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      font-size: 13px;
+      width: auto;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .checkout {
+      margin-top: 14px;
+    }
+
+    .checkout-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin: 0 0 12px;
+    }
+
+    .pay-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+
+    .pay-label {
+      color: var(--muted);
+      display: block;
+      font-size: 11px;
+    }
+
+    .pay-value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    .field {
+      margin-bottom: 10px;
+    }
+
+    .input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 15px;
+      outline: none;
+    }
+
+    .input:focus {
+      border-color: var(--accent);
+    }
+
+    .upload-box {
+      border: 1px dashed rgba(24, 224, 127, 0.35);
+      background: rgba(7, 11, 10, 0.65);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .upload-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .upload-meta {
+      font-size: 12px;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .preview-wrap {
+      margin-top: 10px;
+      display: none;
+      position: relative;
+    }
+
+    .preview-wrap.show {
+      display: block;
+    }
+
+    .preview-img {
+      width: 100%;
+      max-height: 220px;
+      object-fit: contain;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
+    .check-row input {
+      margin-top: 2px;
+      accent-color: var(--accent);
+      width: 16px;
+      height: 16px;
+      flex: 0 0 auto;
+    }
+
+    .status {
+      margin-top: 10px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--muted);
+      min-height: 18px;
+      word-break: break-word;
+    }
+
+    .status.ok {
+      color: var(--accent);
+    }
+
+    .status.err {
+      color: var(--danger);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="brand">
+        <div class="brand-title">712 PROMO STORE</div>
+        <div class="brand-sub" id="subtitle">Tezkor paketlar va buyurtma</div>
+      </div>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button class="lang-btn active" data-lang="uz">UZ</button>
+        <button class="lang-btn" data-lang="ru">RU</button>
+        <button class="lang-btn" data-lang="en">EN</button>
+      </div>
+    </div>
+
+    <div class="grid" id="packs"></div>
+
+    <div class="card checkout">
+      <h2 class="checkout-title" id="checkoutTitle">To'lov va buyurtma</h2>
+
+      <div class="pay-box">
+        <div>
+          <span class="pay-label" id="cardLabel">Karta</span>
+          <span class="pay-value" id="cardNumber">9860166654587087</span>
+        </div>
+        <button class="btn btn-secondary" id="copyCardBtn" type="button">Nusxalash</button>
+      </div>
+
+      <div class="field">
+        <input
+          class="input"
+          id="accountInput"
+          type="text"
+          inputmode="numeric"
+          autocomplete="off"
+          placeholder="ID yoki telefon raqam"
+        />
+      </div>
+
+      <div class="upload-box">
+        <div class="upload-row">
+          <span class="upload-meta" id="receiptMeta">Chek skrinshoti (JPG/PNG/WEBP, max 5MB)</span>
+          <button class="btn btn-secondary" id="pickReceiptBtn" type="button">Chek yuklash</button>
+        </div>
+        <input id="receiptInput" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" hidden />
+        <div class="preview-wrap" id="previewWrap">
+          <img class="preview-img" id="previewImg" alt="Receipt preview" />
+        </div>
+      </div>
+
+      <label class="check-row">
+        <input id="confirmCheck" type="checkbox" />
+        <span id="confirmText">To‘lovni amalga oshirdim va chek ma’lumotlari to‘g‘riligini tasdiqlayman.</span>
+      </label>
+
+      <button class="btn btn-primary" id="submitBtn" type="button">Buyurtmani yuborish</button>
+      <div class="status" id="status"></div>
+    </div>
+  </div>
+
+  <script>
+    const WORKER_URL = "";
+    const CARD_NUMBER = "9860166654587087";
+    const MAX_RECEIPT_BYTES = 5 * 1024 * 1024;
+
+    const PACKS = [
+      { id: "starter", price: 25000, title: { uz: "Starter Promo Pack", ru: "Starter Promo Pack", en: "Starter Promo Pack" } },
+      { id: "pro", price: 55000, title: { uz: "Pro Promo Pack", ru: "Pro Promo Pack", en: "Pro Promo Pack" } },
+      { id: "vip", price: 110000, title: { uz: "VIP Promo Pack", ru: "VIP Promo Pack", en: "VIP Promo Pack" } }
+    ];
+
+    const I18N = {
+      uz: {
+        subtitle: "Tezkor paketlar va buyurtma",
+        buy: "Buyurtma berish",
+        selected: "Tanlandi",
+        checkout: "To'lov va buyurtma",
+        card: "Karta",
+        copy: "Nusxalash",
+        copied: "Karta nusxalandi",
+        placeholder: "ID yoki telefon raqam",
+        receiptHint: "Chek skrinshoti (JPG/PNG/WEBP/PDF, max 5MB)",
+        pickReceipt: "Chek yuklash",
+        confirmText: "To‘lovni amalga oshirdim va chek ma’lumotlari to‘g‘riligini tasdiqlayman.",
+        submit: "Buyurtmani yuborish",
+        sending: "Chek va buyurtma yuborilmoqda...",
+        needAccount: "ID yoki telefon raqamni kiriting.",
+        needReceipt: "Chek faylini yuklang.",
+        badFile: "Faqat JPG, PNG, WEBP yoki PDF fayl yuklang.",
+        bigFile: "Chek hajmi 5 MB dan oshmasligi kerak.",
+        needConfirm: "Chekni tasdiqlash katakchasini belgilang.",
+        noWorker: "WORKER_URL hali sozlanmagan. index.html ichida Cloudflare Worker manzilini kiriting.",
+        success: "Chek qabul qilindi! Buyurtma ID: ",
+        errPrefix: "Xato: "
+      },
+      ru: {
+        subtitle: "Быстрые пакеты и заказ",
+        buy: "Оформить",
+        selected: "Выбрано",
+        checkout: "Оплата и заказ",
+        card: "Карта",
+        copy: "Копировать",
+        copied: "Карта скопирована",
+        placeholder: "ID или номер телефона",
+        receiptHint: "Скриншот чека (JPG/PNG/WEBP/PDF, макс. 5 МБ)",
+        pickReceipt: "Загрузить чек",
+        confirmText: "Подтверждаю оплату и достоверность чека.",
+        submit: "Отправить заказ",
+        sending: "Отправка чека и заказа...",
+        needAccount: "Введите ID или номер телефона.",
+        needReceipt: "Прикрепите файл чека.",
+        badFile: "Допускаются только JPG, PNG, WEBP или PDF.",
+        bigFile: "Размер чека не должен превышать 5 МБ.",
+        needConfirm: "Отметьте подтверждение чека.",
+        noWorker: "WORKER_URL ещё не задан. Укажите адрес Cloudflare Worker в index.html.",
+        success: "Чек принят! ID заказа: ",
+        errPrefix: "Ошибка: "
+      },
+      en: {
+        subtitle: "Instant packs & checkout",
+        buy: "Order now",
+        selected: "Selected",
+        checkout: "Payment & order",
+        card: "Card",
+        copy: "Copy",
+        copied: "Card copied",
+        placeholder: "Account ID or phone",
+        receiptHint: "Receipt (JPG/PNG/WEBP/PDF, max 5MB)",
+        pickReceipt: "Upload receipt",
+        confirmText: "I confirm payment and that the receipt is valid.",
+        submit: "Submit order",
+        sending: "Uploading receipt & order...",
+        needAccount: "Enter your account ID or phone number.",
+        needReceipt: "Attach a payment receipt.",
+        badFile: "Only JPG, PNG, WEBP, or PDF files are allowed.",
+        bigFile: "Receipt size must be 5 MB or less.",
+        needConfirm: "Check the receipt confirmation box.",
+        noWorker: "WORKER_URL is not configured yet. Add your Cloudflare Worker URL in index.html.",
+        success: "Receipt received! Order ID: ",
+        errPrefix: "Error: "
+      }
+    };
+
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    let lang = "uz";
+    let selectedPack = PACKS[0];
+    let receiptFile = null;
+
+    const packsEl = document.getElementById("packs");
+    const statusEl = document.getElementById("status");
+    const accountEl = document.getElementById("accountInput");
+    const receiptInput = document.getElementById("receiptInput");
+    const pickReceiptBtn = document.getElementById("pickReceiptBtn");
+    const receiptMeta = document.getElementById("receiptMeta");
+    const previewWrap = document.getElementById("previewWrap");
+    const previewImg = document.getElementById("previewImg");
+    const confirmCheck = document.getElementById("confirmCheck");
+    const submitBtn = document.getElementById("submitBtn");
+    const copyCardBtn = document.getElementById("copyCardBtn");
+
+    function formatPrice(n) {
+      return n.toLocaleString("en-US");
+    }
+
+    function setStatus(text, type = "") {
+      statusEl.textContent = text;
+      statusEl.className = "status" + (type ? " " + type : "");
+    }
+
+    function render() {
+      const t = I18N[lang];
+      document.getElementById("subtitle").textContent = t.subtitle;
+      document.getElementById("checkoutTitle").textContent = t.checkout;
+      document.getElementById("cardLabel").textContent = t.card;
+      document.getElementById("cardNumber").textContent = CARD_NUMBER;
+      copyCardBtn.textContent = t.copy;
+      accountEl.placeholder = t.placeholder;
+      pickReceiptBtn.textContent = t.pickReceipt;
+      document.getElementById("confirmText").textContent = t.confirmText;
+      submitBtn.textContent = t.submit;
+
+      if (!receiptFile) {
+        receiptMeta.textContent = t.receiptHint;
+      }
+
+      packsEl.innerHTML = "";
+      PACKS.forEach((pack) => {
+        const isSelected = selectedPack.id === pack.id;
+        const card = document.createElement("div");
+        card.className = "card" + (isSelected ? " selected" : "");
+        card.innerHTML = `
+          <div class="card-top">
+            <div class="pack-name">${pack.title[lang]}</div>
+            <div class="pack-price">${formatPrice(pack.price)}</div>
+          </div>
+          <button class="btn btn-primary" type="button">${isSelected ? t.selected : t.buy}</button>
+        `;
+        card.querySelector("button").addEventListener("click", () => {
+          selectedPack = pack;
+          if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
+          render();
+        });
+        packsEl.appendChild(card);
+      });
+    }
+
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        lang = btn.dataset.lang;
+        document.querySelectorAll(".lang-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        render();
+      });
+    });
+
+    copyCardBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(CARD_NUMBER);
+        if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+        setStatus(I18N[lang].copied, "ok");
+      } catch {
+        setStatus(CARD_NUMBER, "");
+      }
+    });
+
+    pickReceiptBtn.addEventListener("click", () => receiptInput.click());
+
+    receiptInput.addEventListener("change", () => {
+      const t = I18N[lang];
+      const file = receiptInput.files && receiptInput.files[0];
+      if (!file) return;
+
+      const allowed = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
+      if (!allowed.includes(file.type)) {
+        receiptFile = null;
+        previewWrap.classList.remove("show");
+        setStatus(t.badFile, "err");
+        return;
+      }
+
+      if (file.size > MAX_RECEIPT_BYTES) {
+        receiptFile = null;
+        previewWrap.classList.remove("show");
+        setStatus(t.bigFile, "err");
+        return;
+      }
+
+      receiptFile = file;
+      receiptMeta.textContent = `${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)`;
+      setStatus("", "");
+
+      if (file.type.startsWith("image/")) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          previewImg.src = reader.result;
+          previewWrap.classList.add("show");
+        };
+        reader.readAsDataURL(file);
+      } else {
+        previewWrap.classList.remove("show");
+      }
+    });
+
+    submitBtn.addEventListener("click", async () => {
+      const t = I18N[lang];
+      const account = accountEl.value.trim();
+
+      if (!account) {
+        setStatus(t.needAccount, "err");
+        return;
+      }
+      if (!receiptFile) {
+        setStatus(t.needReceipt, "err");
+        return;
+      }
+      if (!confirmCheck.checked) {
+        setStatus(t.needConfirm, "err");
+        return;
+      }
+
+      const cleanUrl = WORKER_URL.trim().replace(/\/+$|^$/, "");
+      if (!cleanUrl) {
+        setStatus(t.noWorker, "err");
+        return;
+      }
+
+      submitBtn.disabled = true;
+      setStatus(t.sending, "");
+
+      try {
+        const user = tg && tg.initDataUnsafe ? tg.initDataUnsafe.user : null;
+        const formData = new FormData();
+        formData.append("pack_id", selectedPack.id);
+        formData.append("pack_title", selectedPack.title.en);
+        formData.append("price", String(selectedPack.price));
+        formData.append("account", account);
+        formData.append("lang", lang);
+        formData.append("receipt_confirmed", "true");
+        formData.append("init_data", tg ? tg.initData : "");
+        formData.append("tg_user", JSON.stringify(user ? { id: user.id, username: user.username || "" } : null));
+        formData.append("receipt", receiptFile, receiptFile.name);
+
+        const res = await fetch(`${cleanUrl}/order`, {
+          method: "POST",
+          body: formData
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || `HTTP ${res.status}`);
+        }
+
+        if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+        setStatus(t.success + (data.order_id || "OK"), "ok");
+        accountEl.value = "";
+        receiptInput.value = "";
+        receiptFile = null;
+        previewWrap.classList.remove("show");
+        confirmCheck.checked = false;
+        render();
+      } catch (err) {
+        if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("error");
+        setStatus(t.errPrefix + (err && err.message ? err.message : String(err)), "err");
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
